@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nur Faradila Aqilah — IT Portfolio Dashboard</title>
+    <style>
+        :root {
+            /* Web playful palette */
+            --bg: #f3f6ff;
+            --surface: #ffffff;
+            --ink: #0f172a;
+            --muted: #475569;
+            --border: #dbe3f3;
+
+            --pop-indigo: #4f46e5;
+            --pop-sky: #0ea5e9;
+            --pop-coral: #f43f5e;
+            --pop-teal: #14b8a6;
+            --pop-amber: #f59e0b;
+            --pop-violet: #8b5cf6;
+
+            /* Print formal navy/gold tokens */
+            --navy: #162b4d;
+            --navy-deep: #0f1f38;
+            --accent: #1d4ed8;
+            --gold: #c59b27;
+
+            --radius: 18px;
+            --shadow: 0 14px 34px rgba(79, 70, 229, 0.08);
+            --sidebar-w: 274px;
+            --motion-scale: 1;
+        }
+
+        body.calm-motion {
+            --motion-scale: 0;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        html, body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(14, 165, 233, 0.14), transparent 36%),
+                radial-gradient(circle at 88% 14%, rgba(244, 63, 94, 0.11), transparent 34%),
+                radial-gradient(circle at 72% 88%, rgba(20, 184, 166, 0.12), transparent 40%),
+                var(--bg);
+            color: var(--ink);
+            line-height: 1.55;
+        }
+
+        /* ---------------- DASHBOARD SHELL ---------------- */
+        .app-shell {
+            display: grid;
+            grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+            min-height: 100vh;
+        }
+
+        /* ---------------- SIDEBAR ---------------- */
+        .sidebar {
+            background: linear-gradient(170deg, #1e1b4b 0%, #312e81 48%, #0f766e 130%);
+            color: #f8fafc;
+            padding: 26px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            z-index: 40;
+            box-shadow: 8px 0 30px rgba(30, 27, 75, 0.14);
+        }
+
+        .side-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 14px;
+            letter-spacing: 0.02em;
+            color: #fef08a;
+        }
+
+        .spark-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, var(--pop-coral), var(--pop-amber));
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-size: 14px;
+            animation: spinSlow calc(14s / max(var(--motion-scale), 0.0001)) linear infinite;
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .side-profile {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 10px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .photo-slot {
+            width: 108px;
+            height: 130px;
+            border-radius: 18px;
+            border: 2.5px dashed rgba(254, 240, 138, 0.85);
+            background: rgba(255, 255, 255, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow: hidden;
+            color: #f8fafc;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 8px;
+            cursor: pointer;
+            animation: floaty calc(4.2s / max(var(--motion-scale), 0.0001)) ease-in-out infinite;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease;
+        }
+
+        @keyframes floaty {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .photo-slot:hover {
+            transform: scale(1.04) rotate(-1.5deg);
+            border-style: solid;
+            border-color: #ffffff;
+        }
+
+        .photo-slot img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .photo-slot.has-photo {
+            padding: 0;
+            border-style: solid;
+        }
+
+        .photo-slot.has-photo img { display: block; }
+        .photo-slot.has-photo span { display: none; }
+        #photoInput { display: none; }
+
+        .side-name { font-size: 16.5px; font-weight: 800; color: #ffffff; line-height: 1.25; }
+        .side-meta { font-size: 12px; color: #c7d2fe; }
+
+        .side-nav { display: flex; flex-direction: column; gap: 7px; flex: 1; }
+
+        .nav-btn {
+            width: 100%;
+            text-align: left;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid transparent;
+            color: #e0e7ff;
+            padding: 11px 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
+        }
+
+        .nav-btn:hover { transform: translateX(4px); background: rgba(255, 255, 255, 0.14); color: #ffffff; }
+        .nav-btn.active {
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.28), rgba(244, 63, 94, 0.25));
+            border-color: rgba(254, 240, 138, 0.65);
+            color: #fef08a;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .side-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .btn {
+            border: 1px solid transparent;
+            padding: 10px 14px;
+            font-size: 13.5px;
+            font-weight: 700;
+            border-radius: 11px;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+        }
+
+        .btn:hover { transform: translateY(-2px); }
+        .btn:active { transform: scale(0.97); }
+        .btn-sun { background: linear-gradient(135deg, #fbbf24, #f97316); color: #1e1b4b; }
+        .btn-ghost { background: rgba(255, 255, 255, 0.14); color: #ffffff; border-color: rgba(255, 255, 255, 0.3); }
+
+        .mobile-bar {
+            display: none;
+            background: linear-gradient(90deg, #1e1b4b, #4338ca);
+            color: #fff;
+            padding: 12px 16px;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .main-area {
+            padding: clamp(20px, 3vw, 38px) clamp(20px, 3.5vw, 48px);
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            max-width: 1440px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .top-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .page-title {
+            font-size: clamp(23px, 2.5vw, 30px);
+            font-weight: 900;
+            background: linear-gradient(90deg, #1e1b4b, var(--pop-indigo), var(--pop-coral));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        .page-sub { font-size: 13.5px; color: var(--muted); }
+        .header-chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+        .status-pill {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--pop-indigo);
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.06);
+        }
+
+        .motion-toggle {
+            background: #fff;
+            border: 1.5px solid #c7d2fe;
+            color: #312e81;
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .view-section {
+            display: none;
+            flex-direction: column;
+            gap: 22px;
+            animation: popIn calc(0.35s / max(var(--motion-scale), 0.0001)) cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .view-section.active { display: flex; }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(12px) scale(0.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .hero {
+            background: linear-gradient(125deg, #312e81 0%, #4f46e5 45%, #0ea5e9 95%, #14b8a6 130%);
+            color: #ffffff;
+            border-radius: 24px;
+            padding: clamp(28px, 3.8vw, 44px);
+            box-shadow: 0 20px 44px rgba(79, 70, 229, 0.22);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before, .hero::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: drift calc(9s / max(var(--motion-scale), 0.0001)) ease-in-out infinite alternate;
+        }
+
+        .hero::before {
+            width: 260px; height: 260px;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.35), transparent 70%);
+            top: -80px; right: -40px;
+        }
+
+        .hero::after {
+            width: 220px; height: 220px;
+            background: radial-gradient(circle, rgba(244, 63, 94, 0.32), transparent 70%);
+            bottom: -90px; left: 28%;
+            animation-delay: -3s;
+        }
+
+        @keyframes drift {
+            from { transform: translate(0, 0) scale(1); }
+            to { transform: translate(-18px, 16px) scale(1.12); }
+        }
+
+        .hero > * { position: relative; z-index: 2; }
+
+        .eyebrow {
+            display: inline-block;
+            font-size: 11.5px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #fef08a;
+            background: rgba(15, 23, 42, 0.28);
+            border: 1px solid rgba(254, 240, 138, 0.5);
+            padding: 5px 13px;
+            border-radius: 999px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .hero h1 { font-size: clamp(29px, 3.6vw, 44px); line-height: 1.08; margin-bottom: 8px; }
+        .hero-role { font-size: 17px; color: #e0f2fe; margin-bottom: 12px; font-weight: 600; }
+        .hero-bio { color: #f8fafc; font-size: 15px; max-width: 780px; margin-bottom: 18px; }
+        .meta-row { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; color: #e0e7ff; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 16px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: 18px;
+            padding: 20px 22px;
+            box-shadow: var(--shadow);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 4px;
+            background: linear-gradient(90deg, var(--pop-indigo), var(--pop-coral));
+        }
+
+        .stat-card:nth-child(2)::before { background: linear-gradient(90deg, var(--pop-sky), var(--pop-teal)); }
+        .stat-card:nth-child(3)::before { background: linear-gradient(90deg, var(--pop-amber), var(--pop-coral)); }
+        .stat-card:nth-child(4)::before { background: linear-gradient(90deg, var(--pop-violet), var(--pop-sky)); }
+        .stat-card:hover { transform: translateY(-5px); }
+
+        .stat-val { font-size: 28px; font-weight: 900; color: #1e1b4b; line-height: 1.15; }
+        .stat-lbl { font-size: 12.5px; color: var(--muted); font-weight: 700; margin-top: 4px; }
+
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+
+        .panel {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px 26px;
+            box-shadow: var(--shadow);
+        }
+
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #eef2ff;
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+        }
+
+        .panel h2 {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--pop-indigo);
+            font-weight: 900;
+        }
+
+        .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+
+        .filter-btn {
+            border: 1.5px solid #c7d2fe;
+            background: #f5f7ff;
+            color: #3730a3;
+            padding: 5px 13px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: linear-gradient(135deg, var(--pop-indigo), var(--pop-coral));
+            color: #ffffff;
+            border-color: transparent;
+            transform: translateY(-2px);
+        }
+
+        .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+
+        .proj-card {
+            border: 1.5px solid #e0e7ff;
+            border-radius: 16px;
+            padding: 20px;
+            background: linear-gradient(180deg, #ffffff 0%, #f8faff 100%);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+        }
+
+        .proj-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 5px;
+            background: linear-gradient(90deg, var(--pop-indigo), var(--pop-sky));
+        }
+
+        .proj-card:nth-child(2)::before { background: linear-gradient(90deg, var(--pop-coral), var(--pop-amber)); }
+        .proj-card:nth-child(3)::before { background: linear-gradient(90deg, var(--pop-teal), var(--pop-sky)); }
+        .proj-card:nth-child(4)::before { background: linear-gradient(90deg, var(--pop-violet), var(--pop-coral)); }
+        .proj-card:hover { transform: translateY(-6px) rotate(-0.4deg); box-shadow: 0 18px 32px rgba(79, 70, 229, 0.14); }
+        .proj-card.is-hidden { display: none; }
+        .proj-card h3 { font-size: 16px; color: var(--ink); margin-bottom: 4px; }
+        .proj-sub { font-size: 12px; color: var(--pop-indigo); font-weight: 800; margin-bottom: 8px; }
+        .proj-card p { font-size: 14px; color: #475569; }
+
+        .item { padding-left: 14px; border-left: 3.5px solid var(--pop-indigo); margin-bottom: 16px; }
+        .item:last-child { margin-bottom: 0; }
+        .item.coral-accent { border-left-color: var(--pop-coral); }
+        .item.teal-accent { border-left-color: var(--pop-teal); }
+        .item h3 { font-size: 15px; color: var(--ink); margin-bottom: 2px; }
+        .item .sub { font-size: 12px; color: var(--pop-indigo); font-weight: 700; margin-bottom: 4px; }
+        .item p { font-size: 14px; color: #334155; }
+
+        .tags { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin-bottom: 16px; }
+        .tags:last-child { margin-bottom: 0; }
+
+        .tags li {
+            background: #eef2ff;
+            color: #312e81;
+            border: 1px solid #c7d2fe;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            transition: transform 0.2s ease;
+        }
+
+        .tags li:hover { transform: translateY(-2px); }
+        .tags.stack li { background: #fff7ed; border-color: #fed7aa; color: #9a3412; }
+
+        /* ---------------- GPA GRAPH ---------------- */
+        .chart-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; font-weight: 700; color: var(--muted); }
+        .legend-item { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+        .legend-swatch { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+
+        .chart-wrap {
+            position: relative;
+            background: linear-gradient(180deg, #fafbff 0%, #f1f5ff 100%);
+            border: 1.5px solid #e0e7ff;
+            border-radius: 14px;
+            padding: 14px;
+        }
+
+        .gpa-svg { width: 100%; height: auto; display: block; overflow: visible; }
+
+        .chart-tooltip {
+            position: absolute;
+            background: #1e1b4b;
+            color: #fff;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+            pointer-events: none;
+            opacity: 0;
+            transform: translate(-50%, -115%);
+            transition: opacity 0.15s ease;
+            white-space: nowrap;
+            box-shadow: 0 8px 18px rgba(30, 27, 75, 0.28);
+            z-index: 10;
+        }
+
+        .gpa-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: 12.5px;
+        }
+
+        .gpa-table th, .gpa-table td {
+            padding: 7px 10px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .gpa-table th { color: var(--pop-indigo); font-weight: 800; background: #f8faff; }
+        .akj-badge {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: linear-gradient(135deg, #1e1b4b, var(--pop-coral));
+            color: #fff;
+            padding: 11px 18px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 14px 28px rgba(30, 27, 75, 0.28);
+            opacity: 0;
+            transform: translateY(12px);
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 100;
+        }
+
+        .toast.show { opacity: 1; transform: translateY(0); }
+        .print-only-photo { display: none; }
+
+        @media (max-width: 900px) {
+            .app-shell { grid-template-columns: 1fr; }
+            .mobile-bar { display: flex; }
+            .sidebar { display: none; position: fixed; left: 0; top: 0; bottom: 0; width: 264px; height: 100vh; }
+            .sidebar.open { display: flex; }
+        }
+
+        /* ---------------- FULL-HEIGHT 1-PAGE A4 PRINT (FORMAL NAVY & GOLD) ---------------- */
+        @page { size: A4 portrait; margin: 8mm; }
+
+        @media print {
+            html, body { background: #ffffff !important; font-size: 10.8px !important; line-height: 1.36 !important; height: 100% !important; }
+            .sidebar, .mobile-bar, .top-header, .stats-grid, .filters, .toast, .quick-jump, .chart-tooltip, .chart-legend { display: none !important; }
+            .app-shell { display: block !important; min-height: 0 !important; height: 100% !important; }
+
+            .main-area {
+                padding: 0 !important; gap: 10px !important; max-width: 100% !important;
+                min-height: 274mm !important; height: 100% !important;
+                display: flex !important; flex-direction: column !important; justify-content: space-between !important;
+            }
+
+            .view-section { display: flex !important; gap: 10px !important; animation: none !important; flex: 1 1 auto !important; }
+            #view-overview { flex: 0 0 auto !important; }
+            #view-projects, #view-skills, #view-training { flex: 1 1 auto !important; }
+
+            .hero {
+                background: linear-gradient(120deg, var(--navy-deep) 0%, var(--navy) 60%, #24477a 100%) !important;
+                border-radius: 6px !important; border-bottom: 4px solid var(--gold) !important;
+                padding: 16px 20px !important; box-shadow: none !important;
+                display: grid !important; grid-template-columns: minmax(0, 1fr) 92px !important; gap: 16px !important; align-items: center !important;
+            }
+
+            .hero::before, .hero::after { display: none !important; }
+
+            .print-only-photo {
+                display: flex !important; width: 92px !important; height: 112px !important;
+                border-radius: 6px !important; border: 2px solid rgba(255, 255, 255, 0.9) !important;
+                overflow: hidden !important; align-items: center !important; justify-content: center !important;
+                text-align: center !important; font-size: 9px !important; color: #fff !important; background: rgba(255, 255, 255, 0.14) !important;
+            }
+
+            .print-only-photo img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+            .eyebrow { font-size: 8.5px !important; padding: 2px 8px !important; margin-bottom: 5px !important; background: rgba(197, 155, 39, 0.22) !important; border-color: rgba(253, 230, 138, 0.55) !important; }
+            .hero h1 { font-size: 24px !important; margin-bottom: 3px !important; }
+            .hero-role { font-size: 12px !important; margin-bottom: 5px !important; }
+            .hero-bio { font-size: 10px !important; margin-bottom: 8px !important; max-width: none !important; }
+            .meta-row { font-size: 9.2px !important; gap: 3px 14px !important; }
+
+            .grid-2 { grid-template-columns: 1fr 1fr !important; gap: 10px !important; flex: 1 1 auto !important; }
+            .projects-grid { grid-template-columns: 1fr 1fr !important; gap: 8px !important; flex: 1 1 auto !important; align-content: stretch !important; }
+
+            .panel { padding: 12px 15px !important; border-radius: 6px !important; border-color: #cbd5e1 !important; box-shadow: none !important; break-inside: avoid !important; display: flex !important; flex-direction: column !important; }
+            .panel-head { padding-bottom: 5px !important; margin-bottom: 8px !important; border-bottom-color: #e2e8f0 !important; }
+            .panel h2 { font-size: 10px !important; color: var(--navy) !important; }
+
+            .chart-wrap { padding: 8px !important; border-radius: 4px !important; border-color: #cbd5e1 !important; background: #fff !important; }
+            .gpa-table { margin-top: 6px !important; font-size: 8.8px !important; }
+            .gpa-table th, .gpa-table td { padding: 3px 6px !important; }
+            .akj-badge { background: #fef3c7 !important; color: #92400e !important; font-size: 8px !important; padding: 1px 5px !important; }
+
+            .proj-card { display: flex !important; flex-direction: column !important; justify-content: center !important; background: #ffffff !important; border-color: #e2e8f0 !important; padding: 9px 12px !important; border-radius: 5px !important; box-shadow: none !important; }
+            .proj-card::before { height: 3px !important; background: var(--navy) !important; }
+            .proj-card h3 { font-size: 10.5px !important; margin-bottom: 2px !important; }
+            .proj-sub { font-size: 8.8px !important; margin-bottom: 3px !important; color: var(--accent) !important; }
+            .proj-card p { font-size: 9.4px !important; line-height: 1.32 !important; }
+
+            .item { padding-left: 10px !important; border-left: 3px solid var(--navy) !important; margin-bottom: 9px !important; }
+            .item.coral-accent, .item.teal-accent { border-left-color: var(--gold) !important; }
+            .item h3 { font-size: 10.5px !important; margin-bottom: 1px !important; }
+            .item .sub { font-size: 8.8px !important; margin-bottom: 1px !important; color: var(--accent) !important; }
+            .item p { font-size: 9.4px !important; line-height: 1.32 !important; }
+
+            .tags { gap: 5px !important; margin-bottom: 9px !important; }
+            .tags li, .tags.stack li { background: #eef4ff !important; border-color: #bfdbfe !important; color: var(--navy) !important; font-size: 8.8px !important; padding: 3px 7px !important; border-radius: 4px !important; }
+
+            .hero, .print-only-photo, .tags li, .proj-card, .item, .akj-badge { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-bar">
+        <strong>✦ Nur Faradila Aqilah</strong>
+        <button class="btn btn-sun" type="button" style="padding:6px 12px; font-size:12.5px;" onclick="toggleMobileMenu()">Menu</button>
+    </div>
+
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="side-brand">
+                <span class="spark-badge">✦</span>
+                <span>DIT PORTFOLIO HUB</span>
+            </div>
+
+            <div class="side-profile">
+                <label class="photo-slot" id="photoSlot" title="Click to add your photo">
+                    <img id="photoPreview" alt="Nur Faradila Aqilah Portrait">
+                    <span>Photo Slot<br>(Click to Add)</span>
+                    <input type="file" id="photoInput" accept="image/*">
+                </label>
+                <div class="side-name">Nur Faradila Aqilah</div>
+                <div class="side-meta">20DIT24F1082 · Politeknik Mukah</div>
+            </div>
+
+            <nav class="side-nav" aria-label="Portfolio sections">
+                <button class="nav-btn active" type="button" onclick="switchView('overview', 'Overview', 'Playful snapshot of my IT journey & builds', this)">
+                    <span>Overview</span><span>→</span>
+                </button>
+                <button class="nav-btn" type="button" onclick="switchView('projects', 'Selected Projects', 'Mobile, web, and database systems built during my diploma', this)">
+                    <span>Projects</span><span>→</span>
+                </button>
+                <button class="nav-btn" type="button" onclick="switchView('skills', 'Skills & Education', 'GPA trend graph, technical stack, and honors', this)">
+                    <span>Skills &amp; Education</span><span>→</span>
+                </button>
+                <button class="nav-btn" type="button" onclick="switchView('training', 'Training & Referees', 'Coursework coverage, industrial training, and contacts', this)">
+                    <span>Training &amp; Referees</span><span>→</span>
+                </button>
+            </nav>
+
+            <div class="side-actions">
+                <button class="btn btn-ghost" type="button" onclick="copyEmail()">Copy Email</button>
+                <button class="btn btn-sun" type="button" onclick="window.print()">Print 1-Page A4 PDF</button>
+            </div>
+        </aside>
+
+        <main class="main-area">
+            <div class="top-header">
+                <div>
+                    <div class="page-title" id="viewTitle">Overview</div>
+                    <div class="page-sub" id="viewSub">Playful snapshot of my IT journey &amp; builds</div>
+                </div>
+                <div class="header-chips">
+                    <div class="status-pill">CGPA 3.71 · 4× AKJ</div>
+                    <button class="motion-toggle" type="button" id="motionBtn" onclick="toggleMotion()">Motion: ON</button>
+                </div>
+            </div>
+
+            <!-- VIEW 1: OVERVIEW -->
+            <section class="view-section active" id="view-overview">
+                <header class="hero">
+                    <div>
+                        <div class="eyebrow">Diploma in Information Technology · 20DIT24F1082</div>
+                        <h1>Nur Faradila Aqilah</h1>
+                        <div class="hero-role">IT Intern · Politeknik Mukah Sarawak</div>
+                        <p class="hero-bio">
+                            Detail-oriented Diploma in IT student (Expected May 2027; CGPA 3.71/4.00) passionate about
+                            turning requirements and raw data into clean mobile interfaces, full-stack PHP/MySQL web apps,
+                            and clear analytical dashboards.
+                        </p>
+                        <div class="meta-row">
+                            <span>Tel: 011-33050836</span>
+                            <span>Email: aqilahfaradila@gmail.com</span>
+                            <span>Lot 391, Jln Bouganvillea, Kg Kuala Lama, 96400 Mukah, Sarawak</span>
+                        </div>
+                    </div>
+                    <div class="print-only-photo" id="printPhotoSlot">
+                        <span id="printPhotoText">Photo<br>Slot</span>
+                        <img id="printPhotoPreview" alt="" style="display:none;">
+                    </div>
+                </header>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-val">3.71</div>
+                        <div class="stat-lbl">Latest CGPA (HPNM) / 4.00</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-val">4× AKJ</div>
+                        <div class="stat-lbl">Sem 1, 2, 3 &amp; 5 Recipient</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-val">91.0</div>
+                        <div class="stat-lbl">Credits Earned / 93.0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-val">Nov 30</div>
+                        <div class="stat-lbl">Industrial Training Start (2026)</div>
+                    </div>
+                </div>
+
+                <div class="grid-2 quick-jump">
+                    <div class="panel">
+                        <div class="panel-head"><h2>Focus Areas</h2></div>
+                        <p>
+                            Experienced across mobile UI/UX design (Android Studio &amp; Flutter), full-stack PHP/MySQL
+                            web development, Python/Power BI data analysis, and network security labs in VMware.
+                        </p>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-head"><h2>Print Mode Ready</h2></div>
+                        <p>
+                            Browse freely on screen with colors and motion, then hit <strong>Print 1-Page A4 PDF</strong>
+                            whenever you need the formal navy-and-gold 1-page sheet.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 2: PROJECTS -->
+            <section class="view-section" id="view-projects">
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2>Selected Projects</h2>
+                        <div class="filters" role="tablist" aria-label="Filter projects">
+                            <button class="filter-btn active" type="button" onclick="filterProjects('all', this)">All</button>
+                            <button class="filter-btn" type="button" onclick="filterProjects('mobile', this)">Mobile</button>
+                            <button class="filter-btn" type="button" onclick="filterProjects('web', this)">Web</button>
+                            <button class="filter-btn" type="button" onclick="filterProjects('data', this)">Data &amp; Security</button>
+                        </div>
+                    </div>
+
+                    <div class="projects-grid">
+                        <article class="proj-card" data-cat="mobile">
+                            <h3>TinyWhiz — Educational Mobile App</h3>
+                            <div class="proj-sub">2026/2027 · UI/UX &amp; Requirements Analyst</div>
+                            <p>Led requirement gathering, designed child-friendly Android Studio layouts, and organized usability analytics.</p>
+                        </article>
+                        <article class="proj-card" data-cat="web">
+                            <h3>Flight Booking Web App (<code>flight_booking_db</code>)</h3>
+                            <div class="proj-sub">PHP · MySQL · CRUD &amp; Filtering</div>
+                            <p>Built role-based admin controls, image uploads, and booking search workflows.</p>
+                        </article>
+                        <article class="proj-card" data-cat="mobile">
+                            <h3>Early-Years Flutter Learning App</h3>
+                            <div class="proj-sub">Flutter · Interactive Modules</div>
+                            <p>Created emotion, spelling, and curriculum screens with custom audio controls, banner, and brochure.</p>
+                        </article>
+                        <article class="proj-card" data-cat="mobile">
+                            <h3>Android Tracker &amp; Registration Apps</h3>
+                            <div class="proj-sub">Java / Kotlin · SQLite DBHelper</div>
+                            <p>Implemented local database persistence for visitor tracking and sports event registration.</p>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 3: SKILLS & EDUCATION -->
+            <section class="view-section" id="view-skills">
+                <div class="grid-2">
+                    <div class="panel">
+                        <div class="panel-head">
+                            <h2>GPA &amp; CGPA Progression (Sem 1–5)</h2>
+                            <div class="chart-legend">
+                                <span class="legend-item" onclick="toggleSeries('pnm')">
+                                    <span class="legend-swatch" style="background:#0ea5e9;"></span> GPA (PNM)
+                                </span>
+                                <span class="legend-item" onclick="toggleSeries('hpnm')">
+                                    <span class="legend-swatch" style="background:#f43f5e;"></span> CGPA (HPNM)
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="chart-wrap">
+                            <div class="chart-tooltip" id="chartTooltip"></div>
+                            <svg class="gpa-svg" id="gpaChart" viewBox="0 0 560 215" role="img" aria-label="Semester GPA and CGPA Graph"></svg>
+                        </div>
+
+                        <table class="gpa-table">
+                            <thead>
+                                <tr>
+                                    <th>Sem</th>
+                                    <th>Session</th>
+                                    <th>GPA (PNM)</th>
+                                    <th>CGPA (HPNM)</th>
+                                    <th>Honor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Sem 1</td><td>1:2024/2025</td><td>3.74</td><td>3.74</td><td><span class="akj-badge">AKJ</span></td></tr>
+                                <tr><td>Sem 2</td><td>2:2024/2025</td><td>3.56</td><td>3.65</td><td><span class="akj-badge">AKJ</span></td></tr>
+                                <tr><td>Sem 3</td><td>1:2025/2026</td><td>3.72</td><td>3.67</td><td><span class="akj-badge">AKJ</span></td></tr>
+                                <tr><td>Sem 4</td><td>2:2025/2026</td><td>3.74</td><td>3.69</td><td>—</td></tr>
+                                <tr><td>Sem 5</td><td>1:2026/2027</td><td>3.62</td><td>3.71</td><td><span class="akj-badge">AKJ</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-head"><h2>Skills, Education &amp; Languages</h2></div>
+                        <ul class="tags">
+                            <li>HTML5 &amp; CSS3</li>
+                            <li>PHP &amp; MySQL</li>
+                            <li>Python (Pandas / NumPy)</li>
+                            <li>Java &amp; Kotlin</li>
+                            <li>Flutter</li>
+                            <li>Power BI &amp; DAX</li>
+                            <li>Network Security</li>
+                            <li>Git &amp; GitHub</li>
+                        </ul>
+                        <ul class="tags stack">
+                            <li>VS Code</li>
+                            <li>Android Studio</li>
+                            <li>Eclipse</li>
+                            <li>MySQL Workbench</li>
+                            <li>XAMPP / Tomcat</li>
+                            <li>VMware</li>
+                        </ul>
+                        <div class="item teal-accent" style="margin-top: 14px;">
+                            <h3>Politeknik Mukah Sarawak</h3>
+                            <div class="sub">Diploma in Information Technology · Expected May 2027</div>
+                            <p>Latest CGPA: 3.71/4.00 · 91.0/93.0 Credits · AKJ (Sem 1, 2, 3 &amp; 5).</p>
+                        </div>
+                        <div class="item">
+                            <h3>Languages</h3>
+                            <div class="sub">Bilingual Communication</div>
+                            <p>Bahasa Melayu (Native) · English (Proficient)</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 4: TRAINING & REFEREES -->
+            <section class="view-section" id="view-training">
+                <div class="grid-2">
+                    <div class="panel">
+                        <div class="panel-head"><h2>Coursework &amp; Industrial Training</h2></div>
+                        <div class="item">
+                            <h3>Software &amp; Web Engineering</h3>
+                            <div class="sub">Full-Stack · Mobile · Java JSP/Servlet</div>
+                            <p>Built catalog, vehicle inventory, and enterprise web modules alongside database exports.</p>
+                        </div>
+                        <div class="item teal-accent">
+                            <h3>Analytics &amp; Security Labs</h3>
+                            <div class="sub">Business Intelligence · Cloud · VMware</div>
+                            <p>Practiced dashboard reporting and lab assessments in Kali Linux, Nmap, and Hydra.</p>
+                        </div>
+                        <div class="item">
+                            <h3>Industrial Training Placement</h3>
+                            <div class="sub">Started Nov 30, 2026</div>
+                            <p>Host organization &amp; supervisor contact ready to be updated once finalized.</p>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-head"><h2>Referees</h2></div>
+                        <div class="item coral-accent">
+                            <h3>Bernadine Candy anak Stephen Nanyi</h3>
+                            <div class="sub">Ketua Unit Perhubungan &amp; Latihan Industri · Politeknik Mukah</div>
+                            <p>Km 7.5 Jalan Oya, 96400 Mukah, Sarawak<br>Tel: 018-575 2022 · bernadine@pmu.edu.my</p>
+                        </div>
+                        <div class="item coral-accent">
+                            <h3>Athirah Binti Musa</h3>
+                            <div class="sub">Penasihat Akademik · Politeknik Mukah</div>
+                            <p>Km 7.5 Jalan Oya, 96400 Mukah, Sarawak<br>Tel: 013-572 0679 · athirahm@pmu.edu.my</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="toast" id="toast">Email copied to clipboard!</div>
+
+    <script>
+        function switchView(id, title, sub, btn) {
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            document.getElementById('view-' + id).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('viewTitle').textContent = title;
+            document.getElementById('viewSub').textContent = sub;
+            document.getElementById('sidebar').classList.remove('open');
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        function toggleMotion() {
+            const calm = document.body.classList.toggle('calm-motion');
+            document.getElementById('motionBtn').textContent = calm ? 'Motion: OFF' : 'Motion: ON';
+        }
+
+        const photoInput = document.getElementById('photoInput');
+        const photoSlot = document.getElementById('photoSlot');
+        const photoPreview = document.getElementById('photoPreview');
+        const printPhotoPreview = document.getElementById('printPhotoPreview');
+        const printPhotoText = document.getElementById('printPhotoText');
+
+        photoInput.addEventListener('change', () => {
+            const file = photoInput.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                photoPreview.src = reader.result;
+                photoSlot.classList.add('has-photo');
+                printPhotoPreview.src = reader.result;
+                printPhotoPreview.style.display = 'block';
+                printPhotoText.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function filterProjects(category, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.proj-card').forEach(card => {
+                if (category === 'all' || card.dataset.cat === category) {
+                    card.classList.remove('is-hidden');
+                } else {
+                    card.classList.add('is-hidden');
+                }
+            });
+        }
+
+        function copyEmail() {
+            navigator.clipboard?.writeText('aqilahfaradila@gmail.com');
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+
+        // GPA / CGPA Graph (Sem 1 - Sem 5)
+        const gpaData = [
+            { sem: 'Sem 1', session: '1:24/25', pnm: 3.74, hpnm: 3.74 },
+            { sem: 'Sem 2', session: '2:24/25', pnm: 3.56, hpnm: 3.65 },
+            { sem: 'Sem 3', session: '1:25/26', pnm: 3.72, hpnm: 3.67 },
+            { sem: 'Sem 4', session: '2:25/26', pnm: 3.74, hpnm: 3.69 },
+            { sem: 'Sem 5', session: '1:26/27', pnm: 3.62, hpnm: 3.71 }
+        ];
+
+        const seriesVisible = { pnm: true, hpnm: true };
+
+        function toggleSeries(key) {
+            seriesVisible[key] = !seriesVisible[key];
+            renderGpaChart();
+        }
+
+        function renderGpaChart() {
+            const svg = document.getElementById('gpaChart');
+            const tooltip = document.getElementById('chartTooltip');
+            const W = 560, H = 215;
+            const pad = { top: 16, right: 20, bottom: 34, left: 42 };
+            const minV = 3.45, maxV = 4.00;
+            const plotW = W - pad.left - pad.right;
+            const plotH = H - pad.top - pad.bottom;
+
+            const yFor = v => pad.top + (1 - (v - minV) / (maxV - minV)) * plotH;
+            const xFor = i => pad.left + (i / (gpaData.length - 1)) * plotW;
+
+            let out = '';
+
+            // Grid lines & Y labels
+            [3.5, 3.65, 3.8, 4.0].forEach(val => {
+                const y = yFor(val);
+                out += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#dbe3f3" stroke-dasharray="4 4" stroke-width="1"/>`;
+                out += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#64748b" font-weight="700">${val.toFixed(2)}</text>`;
+            });
+
+            // Bar backdrop for PNM
+            const barW = 34;
+            gpaData.forEach((d, i) => {
+                const x = xFor(i);
+                if (seriesVisible.pnm) {
+                    const y = yFor(d.pnm);
+                    const h = (W ? (pad.top + plotH) : 0) - y;
+                    out += `<rect x="${x - barW / 2}" y="${y}" width="${barW}" height="${Math.max(h, 0)}" rx="6" fill="rgba(14,165,233,0.18)" stroke="#0ea5e9" stroke-width="1.2"/>`;
+                }
+                out += `<text x="${x}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#334155" font-weight="700">${d.sem}</text>`;
+            });
+
+            // CGPA (HPNM) line
+            if (seriesVisible.hpnm) {
+                const pts = gpaData.map((d, i) => `${xFor(i)},${yFor(d.hpnm)}`).join(' ');
+                out += `<polyline fill="none" stroke="#f43f5e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>`;
+            }
+
+            // Interactive points
+            gpaData.forEach((d, i) => {
+                const x = xFor(i);
+                if (seriesVisible.pnm) {
+                    const y = yFor(d.pnm);
+                    out += `<circle cx="${x}" cy="${y}" r="4.5" fill="#0284c7" stroke="#fff" stroke-width="1.5" data-label="${d.sem} (${d.session}) · GPA: ${d.pnm.toFixed(2)} | CGPA: ${d.hpnm.toFixed(2)}"/>`;
+                }
+                if (seriesVisible.hpnm) {
+                    const y = yFor(d.hpnm);
+                    out += `<circle cx="${x}" cy="${y}" r="5" fill="#f43f5e" stroke="#fff" stroke-width="1.8" data-label="${d.sem} (${d.session}) · GPA: ${d.pnm.toFixed(2)} | CGPA: ${d.hpnm.toFixed(2)}"/>`;
+                }
+            });
+
+            svg.innerHTML = out;
+
+            svg.querySelectorAll('circle').forEach(c => {
+                c.style.cursor = 'pointer';
+                c.addEventListener('mouseenter', e => {
+                    const rect = svg.parentElement.getBoundingClientRect();
+                    const cRect = e.target.getBoundingClientRect();
+                    tooltip.textContent = e.target.dataset.label;
+                    tooltip.style.left = (cRect.left - rect.left + cRect.width / 2) + 'px';
+                    tooltip.style.top = (cRect.top - rect.top) + 'px';
+                    tooltip.style.opacity = '1';
+                });
+                c.addEventListener('mouseleave', () => {
+                    tooltip.style.opacity = '0';
+                });
+            });
+        }
+
+        renderGpaChart();
+    </script>
+</body>
+</html>
